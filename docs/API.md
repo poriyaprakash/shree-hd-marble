@@ -6,9 +6,10 @@ The browser uses /api/v1 on the Next.js origin. Only listed methods and paths ar
 | --- | --- | --- |
 | GET | /auth/csrf | Returns header and masked token. Sets a session cookie when required. |
 | POST | /auth/login | Form username (email) and password. Returns 204 or generic 401. |
-| GET | /auth/me | Authenticated email, pending flag and role names. |
+| GET | /auth/me | Authenticated email, pending flag, role names and permission strings. No staff grants before MFA. |
 | POST | /auth/mfa | Password-verified staff submit code. Success rotates session and returns 204. |
 | POST | /auth/logout | Invalidates the session. Returns 204. |
+| GET | /admin/security/events | Requires audit:read. Returns up to 25 recent event names and UTC timestamps in descending order. |
 | GET | /public/home | Published heading and description. Requires SHOWROOM in private mode. |
 
 POST uses application/x-www-form-urlencoded and X-CSRF-TOKEN from a fresh token request. Carry the HttpOnly SESSION cookie automatically. Never store the cookie in scripts. On authentication changes retrieve a new token. Calls in the browser are same-origin. The proxy expects a known request length up to 8192 bytes.

@@ -8,4 +8,10 @@ Threats include stolen sessions, login guessing, cross-origin writes, access bef
 - Single-instance login and MFA use temporary token buckets. All proxy traffic shares one backend address so the address limit is aggregate. Never trust arbitrary X-Forwarded-For. Security events record outcomes without passwords, codes or cookie values.
 - Keep .local private, outside source control, and back up the MFA key separately. Do not start the application using cluster administrator credentials. Never expose the local profile to external networks.
 
-Remaining work includes progressive throttling, privileged session limits, revocation after security changes, account recovery, method permissions, secure uploads, log retention, stronger weak-password screening, HTTPS enforcement, dependency scanning and all production controls. See [tests](TESTING.md) for the verified subset. Do not deploy.
+## Verified staff privileges
+
+MFA completion resolves grants from role_permissions. Only SUPER_ADMIN gets audit:read, users:manage, roles:manage and settings:manage. ADMIN receives operational grants. Inventory staff have product read and inventory operations. Sales staff have product read, customer, inquiry, quotation drafting and sending, and catalogue operations. Content staff have product read, media, content and review operations. Customers have no staff permissions. These grants do not expose unimplemented routes.
+
+Spring checks audit:read at the route and method levels. The activity page omits identifiers, IPs and account names. Set SHOWROOM_STAFF_SESSION_LIMIT to cap concurrent verified sessions per staff member (default 2, minimum 1). Older verified sessions are removed at successful MFA. Authentication changes invalidate persisted sessions. Requests already in progress may finish. The access guard serializes membership and account checks to prevent removing the last enabled MFA-equipped administrator.
+
+Remaining work includes progressive throttling, account recovery, administrative privilege management, secure uploads, log retention, stronger weak-password screening, HTTPS enforcement, dependency scanning and all production controls. See [tests](TESTING.md) for the verified subset. Do not deploy.

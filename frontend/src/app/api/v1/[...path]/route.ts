@@ -4,6 +4,7 @@ import { base, sessionHeader } from "@/lib/backend";
 const routes = new Set([
   "GET auth/csrf",
   "GET auth/me",
+  "GET admin/security/events",
   "POST auth/login",
   "POST auth/mfa",
   "POST auth/logout",

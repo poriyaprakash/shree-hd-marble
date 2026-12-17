@@ -4,12 +4,12 @@
 
 Read [AGENTS.md](../AGENTS.md) and [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md). The original is authoritative. This tracker summarizes section 69 and does not change scope.
 
-Milestone 1 complete. Milestone 2 in progress. This repository uses the personal GitHub account poriyaprakash only.
+Milestone 2 in progress. Local V4 API and Next server running. Role grants, session revocation, session caps and the security activity page are implemented.
 
 | Milestone | Status | Remaining work |
 | --- | --- | --- |
 | 1 Foundation | Complete | Continue adding tests and design components with each feature |
-| 2 Security | In progress | Fine-grained permissions, session revocation, password recovery, invitation workflow |
+| 2 Security | In progress | Privilege management, password recovery, invitation workflow, progressive throttling |
 | 3 Catalogue and inventory | Pending | Products, media, lots, movements, management and search |
 | 4 Public website | Pending | Showroom, collections, detail, application and business pages |
 | 5 Customer workflows | Pending | Accounts, shortlists, comparisons, inquiries, sourcing, calculators and WhatsApp |
@@ -19,10 +19,9 @@ Milestone 1 complete. Milestone 2 in progress. This repository uses the personal
 
 ## Exact next steps
 
-1. Check git status, git remote -v and personal authentication. Use git ls-remote origin before the first push and preserve any remote history. Do not use office credentials.
-2. Check the local listeners on 3000, 8080 and 55432. Follow README.md if restart is needed.
-3. Finish milestone 2 with normalized permission grants, session revocation, privileged session limits, final administrator protection and denial tests. Add invitations, verified email, recovery, progressive throttling and isolated bootstrap verification.
-4. Continue section 69 in order.
+1. Add single-use expiring invitations and password reset tokens with local-only mail delivery and generic failure responses. Verify session revocation for password and account changes.
+2. Build permission administration with recent MFA, actor attribution and concurrency tests. Add progressive throttling and test offline bootstrap in isolation.
+3. Continue section 69 with catalogue and inventory after security verification. Keep Git operations scoped to poriyaprakash.
 
 ## Change log
 
@@ -81,3 +80,22 @@ Milestone 1 complete. Milestone 2 in progress. This repository uses the personal
 
 - Configured repository-local Git author and committer as poriyaprakash with the GitHub no-reply address. Pinned origin to https://poriyaprakash@github.com/poriyaprakash/shree-hd-marble.git and set the repository-local GitHub credential username. Global author and GitHub CLI defaults unchanged.
 - With explicit approval, rewrote the three unpublished commits as 668e119, 672e66a and 755454f. Verified each original tree ID and confirmed a zero diff between old and new tips. Added a personal-only GitHub instruction to AGENTS.md. Personal credential login requested. Verify remote access before pushing.
+
+
+### 2026-12-17 — Access policy schema
+
+- Confirmed the prior personal push at 5b2c215 and verified the original requirements hash. Local listeners were active on 3000, 8080 and 55432.
+- Added V3 role grants, role separation, security event triggers and serialized last-owner protection. Access changes revoke sessions by indexed principal. Migration validation pending.
+
+
+### 2026-12-17 — Verified session limits and security activity
+
+- Added configurable staff session cap (default two), MFA-gated permissions, V4 event index and a bounded read-only feed. Ten Maven checks passed using the isolated database. Tested role removal, single-session configuration, administrator protection and mixed-role denial.
+- Added /admin/security and expanded browser coverage for sales denial and verified super-admin access. Updated frontend build and repeat checks pending.
+
+
+### 2026-12-17 — Security activity verified locally
+
+- npm lint, build and typecheck passed. Maven package passed 11 checks with zero skips including Edge sign-in for super administrator and sales manager. Verified permitted feed rendering and denied staff access. Separate npm test passed all 9 private access checks.
+- Restarted project services. Flyway upgraded the local database from V2 to V4, invalidating previous authenticated sessions. Anonymous access through Next returned 401. Java runs from .local/showroom-v4.jar. Original requirements SHA-256 unchanged.
+- Updated API, database, security and testing references. Concurrent administrator removals have not been stress-tested. An in-flight request may complete during revocation.

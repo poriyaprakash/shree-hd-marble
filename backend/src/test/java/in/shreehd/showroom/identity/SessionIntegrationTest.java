@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.datasource.url=jdbc:postgresql://127.0.0.1:${DB_PORT}/shree_hd_marble_test",
-    "showroom.mode=PRIVATE", "showroom.login-limit=4"
+    "showroom.mode=PRIVATE", "showroom.login-limit=4", "showroom.staff-session-limit=1"
 })
 @EnabledIfEnvironmentVariable(named="SHOWROOM_TEST_DB", matches="enabled")
 class SessionIntegrationTest {
@@ -65,9 +65,10 @@ class SessionIntegrationTest {
         assertEquals(429,call("auth/login",credentials,csrf).statusCode());
     }
 
-    @Test
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"SALES_MANAGER","SUPER_ADMIN"})
     @EnabledIfEnvironmentVariable(named="SHOWROOM_BROWSER_TEST", matches="enabled")
-    void completeBrowserSignInWithRecoveryCode() throws Exception {
+    void completeBrowserSignInWithRecoveryCode(String role) throws Exception {
         assertTrue(url.endsWith("/shree_hd_marble_test"));
         UUID id = UUID.randomUUID();
         String email = id + "@example.invalid";
@@ -77,7 +78,7 @@ class SessionIntegrationTest {
             var sql = JdbcClient.create(new SingleConnectionDataSource(db,true));
             sql.sql("insert into users(id,email,password_hash,totp_secret) values(?,?,?,?)")
                     .params(id, email, passwords.encode(password), factor.encrypt(id, factor.generate(20))).update();
-            sql.sql("insert into user_roles(user_id,role) values(?,'SALES_MANAGER')").param(id).update();
+            sql.sql("insert into user_roles(user_id,role) values(?,?)").params(id,role).update();
             sql.sql("insert into recovery_codes(user_id,code_hash) values (?,?)")
                     .params(id, SecondFactor.hashCodeValue(recovery)).update();
 
@@ -87,6 +88,7 @@ class SessionIntegrationTest {
             browser.redirectError(new java.io.File("target/staff-browser.log"));
             browser.environment().keySet().removeIf(name -> name.startsWith("DB_")
                     || name.startsWith("PG") || name.equals("MIGRATION_PASSWORD") || name.equals("MFA_KEY"));
+            browser.environment().put("TEST_ROLE",role);
             browser.environment().put("BACKEND_PORT", Integer.toString(port));
             var process = browser.start();
             try (var input = process.getOutputStream()) {
@@ -100,6 +102,67 @@ class SessionIntegrationTest {
             assertEquals(0, process.exitValue());
             assertEquals(0, sql.sql("select count(*) from recovery_codes where user_id=?")
                     .param(id).query(Integer.class).single());
+        }
+    }
+
+    @Test void finalAdministratorAndRoleSeparationAreEnforced() throws Exception {
+        assertTrue(url.endsWith("/shree_hd_marble_test"));
+        try (var db = DriverManager.getConnection(url, "marble_owner", System.getenv("MIGRATION_PASSWORD"))) {
+            db.setAutoCommit(false);
+            try {
+                var sql = JdbcClient.create(new SingleConnectionDataSource(db,true));
+                UUID id = UUID.randomUUID();
+                sql.sql("insert into users(id,email,password_hash,totp_secret) values(?,?,?,?)")
+                        .params(id,id+"@example.invalid","unused",factor.encrypt(id,factor.generate(20))).update();
+                sql.sql("insert into user_roles values(?,'SUPER_ADMIN')").param(id).update();
+                sql.sql("delete from user_roles where role='SUPER_ADMIN' and user_id<>?").param(id).update();
+                for (String statement : List.of(
+                        "delete from user_roles where user_id=?",
+                        "update users set enabled=false where id=?",
+                        "insert into user_roles values(?,'CUSTOMER')")) {
+                    var point = db.setSavepoint();
+                    try (var query = db.prepareStatement(statement)) {
+                        query.setObject(1,id);
+                        var error = assertThrows(java.sql.SQLException.class, query::executeUpdate);
+                        assertEquals("23514",error.getSQLState());
+                    }
+                    db.rollback(point);
+                }
+            } finally {
+                db.rollback();
+            }
+        }
+    }
+
+    @Test void inventoryAccessIsScopedAndRevocable() throws Exception {
+        assertTrue(url.endsWith("/shree_hd_marble_test"));
+        try (var db = DriverManager.getConnection(url, "marble_owner", System.getenv("MIGRATION_PASSWORD"))) {
+            var sql = JdbcClient.create(new SingleConnectionDataSource(db,true));
+            UUID id = UUID.randomUUID();
+            String email = id + "@example.invalid";
+            String password = UUID.randomUUID().toString();
+            sql.sql("insert into users(id,email,password_hash,totp_secret) values(?,?,?,?)")
+                    .params(id, email, passwords.encode(password), factor.encrypt(id, factor.generate(20))).update();
+            sql.sql("insert into user_roles values(?,'INVENTORY_MANAGER')").param(id).update();
+            String first = "";
+            for (int i=0; i<2; i++) {
+                cookie = "";
+                String code = HexFormat.of().formatHex(factor.generate(16));
+                sql.sql("insert into recovery_codes values(?,?)").params(id,SecondFactor.hashCodeValue(code)).update();
+                assertEquals(204,call("auth/login","username="+email+"&password="+password,token()).statusCode());
+                assertEquals(204,call("auth/mfa","code="+code,token()).statusCode());
+                if (i==0) first=cookie;
+            }
+            String second = cookie;
+            cookie=first;
+            assertEquals(401,call("auth/me",null,null).statusCode());
+            cookie=second;
+            String identity=call("auth/me",null,null).body();
+            assertTrue(identity.contains("inventory:update"));
+            assertFalse(identity.contains("supplier:read"));
+            assertEquals(403,call("admin/security/events",null,null).statusCode());
+            sql.sql("delete from user_roles where user_id=?").param(id).update();
+            assertEquals(401,call("auth/me",null,null).statusCode());
         }
     }
 
@@ -127,6 +190,7 @@ class SessionIntegrationTest {
             assertEquals(204,call("auth/mfa","code="+code,token()).statusCode());
             assertEquals(200,call("public/home",null,null).statusCode());
             assertEquals(403,call("admin/users",null,null).statusCode());
+            assertEquals(200,call("admin/security/events",null,null).statusCode());
             String signedIn = cookie;
             assertEquals(204,call("auth/logout","",token()).statusCode());
             cookie = signedIn;

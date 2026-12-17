@@ -44,6 +44,7 @@ class Security {
                     a.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
                             .requestMatchers(HttpMethod.POST, login).permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/v1/auth/mfa").hasAuthority("MFA_PENDING")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/admin/security/events").hasAuthority("audit:read")
                             .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated();
                     if (mode == Mode.PUBLIC) {
                         a.requestMatchers(HttpMethod.GET, "/api/v1/public/home").permitAll();

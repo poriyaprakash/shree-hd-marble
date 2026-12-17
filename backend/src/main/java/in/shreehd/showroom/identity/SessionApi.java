@@ -27,7 +27,7 @@ class SessionApi {
     }
 
     record Token(String header, String token) {}
-    record Identity(String email, boolean pending, List<String> roles) {}
+    record Identity(String email, boolean pending, List<String> roles, List<String> permissions) {}
 
     @GetMapping("/csrf")
     Token csrf(CsrfToken token) {
@@ -38,7 +38,8 @@ class SessionApi {
     Identity me(Authentication authentication) {
         var names = authentication.getAuthorities().stream().map(a -> a.getAuthority()).toList();
         return new Identity(authentication.getName(), names.contains("MFA_PENDING"),
-                names.stream().filter(n -> n.startsWith("ROLE_")).map(n -> n.substring(5)).toList());
+                names.stream().filter(n -> n.startsWith("ROLE_")).map(n -> n.substring(5)).toList(),
+                names.stream().filter(n -> n.contains(":")).sorted().toList());
     }
 
     @PostMapping("/mfa")
@@ -52,6 +53,8 @@ class SessionApi {
             return;
         }
         var authorities = new ArrayList<SimpleGrantedAuthority>();
+        accounts.verifySession(account, request.getSession(false).getId())
+                .forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission)));
         account.roles().forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role)));
         authorities.add(new SimpleGrantedAuthority("SHOWROOM"));
         var verified = UsernamePasswordAuthenticationToken.authenticated(account.email(), null, authorities);

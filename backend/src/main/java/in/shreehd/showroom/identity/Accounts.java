@@ -43,6 +43,30 @@ class Accounts implements UserDetailsService {
                 .authorities(customer ? new String[]{"ROLE_CUSTOMER", "SHOWROOM"} : new String[]{"MFA_PENDING"}).build();
     }
 
+    @org.springframework.beans.factory.annotation.Value("${showroom.staff-session-limit:2}")
+    private int staffSessionLimit;
+
+    @org.springframework.transaction.annotation.Transactional
+    public List<String> verifySession(Account account, String sessionId) {
+        sql.sql("select id from users where id=? and enabled for update")
+                .param(account.id()).query(UUID.class).single();
+        String current = sql.sql("""
+                update spring_session set verified_at=clock_timestamp()
+                where session_id=? and principal_name=? returning primary_id
+                """).params(sessionId, account.email()).query(String.class).single();
+        sql.sql("""
+                delete from spring_session where primary_id in (
+                    select primary_id from spring_session
+                    where principal_name=? and verified_at is not null and primary_id<>?
+                    order by verified_at desc, primary_id offset ?
+                )
+                """).params(account.email(), current, Math.max(0, staffSessionLimit - 1)).update();
+        return sql.sql("""
+                select distinct p.permission from user_roles r join role_permissions p on p.role=r.role
+                where r.user_id=? order by p.permission
+                """).param(account.id()).query(String.class).list();
+    }
+
     void audit(String email, String event) {
         sql.sql("insert into security_events(user_id,event) values ((select id from users where email=?),?)")
                 .params(normalize(email), event).update();

@@ -35,7 +35,7 @@ After migrations, use a private interactive terminal at the project root. Never 
 & 'C:\Program Files\Java\jdk-21.0.10\bin\java.exe' -jar backend/target/showroom-0.1.0.jar provision-admin
 ```
 
-Enter the administrator email and a unique passphrase of 16–256 characters. Add the one-time setup key in an authenticator, verify the current six-digit code and save the eight recovery codes privately. Wait for a new code to sign in at /. Repeated provisioning is blocked once a SUPER_ADMIN exists. No default credentials or web bootstrap route exist. The administration dashboard, local mail workflow and sample catalogue seed are pending.
+Enter the administrator email and a unique passphrase of 16–256 characters. Add the one-time setup key in an authenticator, verify the current six-digit code and save the eight recovery codes privately. Wait for a new code to sign in at /. Repeated provisioning is blocked once a SUPER_ADMIN exists. No default credentials or web bootstrap route exist. Verified super administrators can review the most recent security events at /admin/security. The full administration dashboard, local mail workflow and sample catalogue seed are pending.
 
 ## Checks and troubleshooting
 

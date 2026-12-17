@@ -12,7 +12,9 @@ export async function sessionHeader() {
     : { cookie: "" };
 }
 
-export async function read(path: "auth/me" | "public/home") {
+export async function read(
+  path: "auth/me" | "public/home" | "admin/security/events",
+) {
   try {
     return await fetch(base + "/" + path, {
       headers: await sessionHeader(),

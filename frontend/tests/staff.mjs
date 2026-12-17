@@ -71,6 +71,19 @@ try {
   await expect(page.getByRole("heading")).toHaveText(
     "Rooted in nature. Made for your space.",
   );
+  stage = "audit permissions";
+  if (process.env.TEST_ROLE === "SUPER_ADMIN") {
+    await page.getByText("Review security activity").click();
+    await expect(page.getByRole("heading")).toHaveText("Security activity");
+    await expect(
+      page.getByText("Second factor verified").first(),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByText("Review security activity")).toHaveCount(0);
+    expect(
+      (await page.request.get(url + "/api/v1/admin/security/events")).status(),
+    ).toBe(403);
+  }
   stage = "logout";
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading")).toHaveText("Welcome back");

@@ -26,8 +26,12 @@ function Mark() {
 
 export default async function Page() {
   const identity = await read("auth/me");
-  const person: { email: string; pending: boolean; roles: string[] } | null =
-    identity.ok ? await identity.json() : null;
+  const person: {
+    email: string;
+    pending: boolean;
+    roles: string[];
+    permissions?: string[];
+  } | null = identity.ok ? await identity.json() : null;
   const homepage = person?.pending ? null : await read("public/home");
   const home: { heading: string; description: string } | null = homepage?.ok
     ? await homepage.json()
@@ -57,6 +61,15 @@ export default async function Page() {
               {person && (
                 <>
                   <p className="signed">Signed in as {person.email}</p>
+                  {person.permissions?.includes("audit:read") && (
+                    <Link
+                      className="action"
+                      prefetch={false}
+                      href="/admin/security"
+                    >
+                      Review security activity
+                    </Link>
+                  )}
                   <SignOut />
                 </>
               )}
