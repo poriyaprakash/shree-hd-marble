@@ -50,6 +50,9 @@ class Security {
                     a.requestMatchers(HttpMethod.GET,"/api/v1/admin/products","/api/v1/admin/categories").hasAuthority("product:read")
                             .requestMatchers(HttpMethod.POST,"/api/v1/admin/products","/api/v1/admin/categories").hasAuthority("product:publish")
                             .requestMatchers("/api/v1/admin/inventory").hasAuthority("inventory:read");
+                    a.requestMatchers("/api/v1/customer/shortlist","/api/v1/customer/inquiries").hasAuthority("SHOWROOM")
+                            .requestMatchers(HttpMethod.GET,"/api/v1/admin/inquiries").hasAuthority("inquiry:read")
+                            .requestMatchers(HttpMethod.POST,"/api/v1/admin/inquiries").hasAuthority("inquiry:update");
                     String[] published = {"/api/v1/public/home","/api/v1/public/categories","/api/v1/public/products",
                             "/api/v1/public/products/*","/api/v1/public/images/*"};
                     if (mode == Mode.PUBLIC) {

@@ -19,6 +19,9 @@ The browser uses /api/v1 on the Next.js origin. Only listed methods and paths ar
 | GET | /public/images/{key} | Allowlisted reference JPEG behind the same access policy as the catalogue. |
 | GET, POST | /admin/categories and /admin/products | Product read for lists, publish privileges for edits. Version -1 creates and nonnegative versions check for stale edits. |
 | GET, POST | /admin/inventory | Read lots and recent movements or move stock with adjust and update privileges. |
+| GET, POST | /customer/shortlist | Requires showroom access. Read or change the signed-in account's own items, up to 30. |
+| GET, POST | /customer/inquiries | Customer history and idempotent consent-based inquiry creation with a request UUID. |
+| GET, POST | /admin/inquiries | Read or update private sales records with inquiry permissions. Transitions require the current version. |
 | GET | /public/home | Published heading and description. Requires SHOWROOM in private mode. |
 
 POST uses application/x-www-form-urlencoded and X-CSRF-TOKEN from a fresh token request. Carry the HttpOnly SESSION cookie automatically. Never store the cookie in scripts. On authentication changes retrieve a new token. Calls in the browser are same-origin. The proxy expects a known request length up to 8192 bytes.

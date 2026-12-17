@@ -1,8 +1,8 @@
 # Local database design
 
-Use the installed PostgreSQL binaries. The machine's existing 5432 server requires credentials. For isolated development create a separate SCRAM cluster bound to 127.0.0.1 on port 55432 under ignored .local/. Database name is shree_hd_marble. Keep cluster administration, Flyway ownership and runtime roles separate. No superuser in Spring. Restrict public database and schema access. Grant runtime DML only as migrations require. Use versioned Flyway SQL in backend/src/main/resources/db/migration. Never edit applied scripts. Hibernate validates the result.
+Use the Windows PostgreSQL service at 127.0.0.1 port 5432 with shree_hd_marble for development and shree_hd_marble_test for integration tests. Setup does not change privileges on any unrelated databases. Shared server administrators should review inherited PUBLIC connection permissions independently. Keep cluster administration, Flyway ownership and runtime roles separate. No superuser in Spring. Restrict public database and schema access. Grant runtime DML only as migrations require. Use versioned Flyway SQL in backend/src/main/resources/db/migration. Never edit applied scripts. Hibernate validates the result.
 
-## Schema through Flyway V6
+## Schema through Flyway V7
 
 ```mermaid
 erDiagram
@@ -11,6 +11,11 @@ erDiagram
   products ||--o{ inventory_lots : stocks
   inventory_lots ||--o{ stock_movements : records
   users ||--o{ stock_movements : authorizes
+  users ||--o{ shortlist_items : saves
+  products ||--o{ shortlist_items : references
+  users ||--o{ inquiries : submits
+  inquiries ||--o{ inquiry_items : contains
+  inquiries ||--o{ inquiry_history : tracks
   users ||--o{ user_roles : holds
   roles ||--o{ user_roles : assigns
   users |o--o{ security_events : generates
@@ -29,6 +34,8 @@ V3 revokes existing authenticated sessions on upgrade. Role and permission links
 V5 introduces verified_at and access_links with SHA-256 digests, one active link per purpose and address and an expiration index. Creation of a customer runs through a narrowly scoped database function. Password, email or account status changes invalidate outstanding links.
 
 V6 runs the security guard with owner rights and a pinned search path for password reset. Catalogue records separate published content from lot data. A conditional lot update checks the version, nonnegative stock and reservation balance. The movement and balance commit together. Each physical unit uses up to three decimals with whole-number checks for pieces and slabs.
+
+V7 adds per-account shortlists and idempotent inquiry intake. Customer and request IDs together identify a submission. Item descriptions and quantities are copied into inquiry items, excluding personal notes. Internal status history is visible only to authorized staff.
 
 ## Recovery
 

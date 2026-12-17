@@ -2,6 +2,12 @@ import { NextRequest } from "next/server";
 import { base, sessionHeader } from "@/lib/backend";
 
 const routes = new Set([
+  "GET customer/shortlist",
+  "POST customer/shortlist",
+  "GET customer/inquiries",
+  "POST customer/inquiries",
+  "GET admin/inquiries",
+  "POST admin/inquiries",
   "GET auth/csrf",
   "GET auth/me",
   "GET admin/security/events",

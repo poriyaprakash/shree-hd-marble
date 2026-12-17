@@ -1,16 +1,16 @@
 # Shree H.D. Marble
 
-Local digital showroom for a family-owned natural stone supplier in Surat. The first working slice covers private sign-in, staff verification and an introduction from PostgreSQL. See [progress](docs/IMPLEMENTATION_PROGRESS.md) for remaining features and [requirements](docs/PROJECT_REQUIREMENTS.md) for the authoritative scope.
+Local digital showroom for a family-owned natural stone supplier in Surat. The application includes private sign-in, staff verification, catalogue browsing, inventory, shortlists, comparison, customer inquiries and a sales inbox. See [progress](docs/IMPLEMENTATION_PROGRESS.md) for remaining features and [requirements](docs/PROJECT_REQUIREMENTS.md) for the authoritative scope.
 
 ## Windows development
 
 Use Java 21, Windows PowerShell, PostgreSQL 19 binaries, Node 24 and npm 11. The backend uses Spring Boot 4.2.0 with Maven Wrapper 3.9.12. The frontend uses Next.js 16.5.3, React 19, strict TypeScript and Tailwind 4. First builds need dependency downloads.
 
-Start from the repository root. Check ports 55432, 8080 and 3000 first. The PowerShell helper creates an isolated loopback cluster with generated credentials in the user-only .local directory. It does not require access to the existing 5432 instance. Override -PgBin on start if the installation is outside D:\PostgreSQL\19\bin. Choose -Port on first initialization if needed.
+Use the installed PostgreSQL 19 service at 127.0.0.1 on port 5432. Check that 8080 and 3000 are free. Start from the repository root. For a **new installation only**, run `.\scripts\prepare-postgres.ps1` and enter the postgres password at the hidden prompt. The script creates the project roles, shree_hd_marble and shree_hd_marble_test. It refuses collisions. Override -PgBin if PostgreSQL is outside D:\PostgreSQL\19\bin. Preserve .local/database.json and .local/mfa-key when using an existing database. Spring uses project credentials only.
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.10'
-.\scripts\database.ps1 start
+.\scripts\database.ps1 status
 .\scripts\database.ps1 env
 .\backend\mvnw.cmd -f backend/pom.xml package
 & "$env:JAVA_HOME\bin\java.exe" -jar backend/target/showroom-0.1.0.jar
@@ -39,12 +39,12 @@ Enter the administrator email and a unique passphrase of 16–256 characters. Ad
 
 ## Sample showroom
 
-After the first schema upgrade run `.\scripts\seed.ps1` from the project root. This explicitly inserts three sample categories and ten labelled example materials in the isolated development cluster. The script supplies no actual stock or customer accounts. Skip it on a real business database. Images are listed in [reference sources](docs/REFERENCE_IMAGES.md).
+After the first schema upgrade run `.\scripts\seed.ps1` from the project root. This explicitly inserts three sample categories and ten labelled example materials in the development database. The script supplies no actual stock or customer accounts. Skip it on a real business database. Images are listed in [reference sources](docs/REFERENCE_IMAGES.md).
 
 After login open Account for materials and inventory. Create a category before the first material, publish both, and use the material slug when receiving a lot. Stock changes require a reason. Use the collections page to filter published items, or open /calculators for estimates. The default remains PRIVATE.
 
 ## Checks and troubleshooting
 
-Follow [testing](docs/TESTING.md). If the page is unavailable, check that Spring is running on the configured port. If a database connection fails, run .\scripts\database.ps1 status, start the cluster if needed and load env in the current backend terminal. Do not regenerate an existing MFA key. Stop servers with Ctrl+C in their foreground terminals before running .\scripts\database.ps1 stop. Use [database notes](docs/DATABASE.md) for backup and recovery.
+Follow [testing](docs/TESTING.md). If the page is unavailable, check that Spring is running on the configured port. If a database connection fails, run .\scripts\database.ps1 status, check the installed PostgreSQL service and load env in the current backend terminal. Do not regenerate an existing MFA key. Stop application servers with Ctrl+C in their foreground terminals. Leave the shared PostgreSQL service running. Use [database notes](docs/DATABASE.md) for backup and recovery.
 
 Read [architecture](docs/ARCHITECTURE.md), [API](docs/API.md), [security](docs/SECURITY.md) and [design](docs/DESIGN_SYSTEM.md) before extending the application.

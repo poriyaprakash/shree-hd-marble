@@ -4,7 +4,7 @@
 
 Read [AGENTS.md](../AGENTS.md) and [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md). The original is authoritative. This tracker summarizes section 69 and does not change scope.
 
-V6 working locally. Catalogue and inventory foundation verified. Remaining tasks below.
+Installed PostgreSQL service on 5432 verified. Private V7 application running. The separate local cluster was removed.
 
 | Milestone | Status | Remaining work |
 | --- | --- | --- |
@@ -12,16 +12,16 @@ V6 working locally. Catalogue and inventory foundation verified. Remaining tasks
 | 2 Security | In progress | Staff provisioning and privilege management, concurrent change tests and recovery hardening |
 | 3 Catalogue and inventory | In progress | Upload replacement, advanced attributes, optional pricing and lot details |
 | 4 Public website | In progress | Dedicated application and business pages, CMS and verified business data |
-| 5 Customer workflows | In progress | Shortlists, comparisons, inquiries, sourcing, account history and WhatsApp |
-| 6 Administration | Pending | CRM, suppliers, sourcing, quotations, PDFs, catalogues, QR and content |
+| 5 Customer workflows | In progress | Shortlist sharing, uploads, sourcing matches and WhatsApp |
+| 6 Administration | In progress | Sales inbox started. CRM, suppliers, sourcing, quotations, PDFs, catalogues, QR and content remain |
 | 7 Refinement | Pending | Languages, analytics, SEO, responsive UI, accessibility and performance |
 | 8 Verification | Pending | Full suites, scans, responsive review, documentation, audit and handover |
 
 ## Exact next steps
 
-1. Implement the customer shortlist, comparison, inquiry submission, staff inbox and ownership tests.
-2. Test sourcing uploads, quotations, supplier records and content editing as they are built.
-3. Complete remaining section 69 milestones and the final audit.
+1. Use scripts/database.ps1 env for normal startup and scripts/test-database.ps1 for isolated tests. Do not run initial setup again against the existing databases.
+2. Continue secure photo uploads, sourcing review, role administration, supplier management and quotations. Test file authorization and business workflows end to end.
+3. Finish remaining section 69 work, document limitations, then verify and push tested changes to personal main.
 
 ## Change log
 
@@ -129,3 +129,25 @@ V6 working locally. Catalogue and inventory foundation verified. Remaining tasks
 ### 2026-12-17 — V6 local acceptance
 
 - Flyway upgraded the development cluster. scripts/seed.ps1 inserted 3 categories, 10 demo materials and 70 attribute rows. No inventory quantities or reviews were fabricated. Edge entry tests passed 9/9. Anonymous photo request returned 401. Local private application running on 3000 and 8080.
+
+
+### 2026-12-17 — Migration preflight for original PostgreSQL service
+
+- Owner requested moving project data to the original server and deleting the extra instance. Confirmed original server on 5432 and project-only cluster on 55432. Its data directory is D:\Shree-HD-Marble\.local\pgdata. Development and test databases are both at V6. pg_dump and pg_restore --list succeeded for both under .local/backups/before-5432-20261217-154103. No administrator password stored.
+- scripts/prepare-postgres.ps1 uses a local hidden prompt and stops on name collisions. The 5432 project role was not available at the latest check. No changes to the source cluster yet.
+- V6 commit 2b93c7c verified on personal origin. In-progress V7 shortlist, inquiry, comparison and inbox changes are uncommitted and have not passed verification.
+
+
+### 2026-12-17 — Restored both databases to the installed service
+
+- Used the temporary .env credential to provision the target without touching existing databases or roles. Stopped the project API and took final pg_dump archives under .local/backups/final-55432-20261217-154452. Both pg_restore transactions succeeded. All 20 checks matched for each V6 database before upgrades, including row counts, content hashes, index and trigger counts.
+- Switched project credentials and startup helpers to 5432. Cleared the temporary administrator password entry. The old cluster is still intact pending live verification.
+- Product page typecheck and lint initially passed. Prettier found formatting errors. Aligned slug validation, handled missing attributes and used a structured inquiry link. Verification of V7 and the updated page is underway.
+
+
+### 2026-12-17 — Installed PostgreSQL cutover and V7 acceptance
+
+- Both project databases now run on 127.0.0.1 port 5432. Flyway applied V7 to test and development. Login verified with the existing customer and all 10 demo products present. The V7 build runs from .local/showroom-v7.jar. Next runs on localhost:3000. Administrative setup credentials were cleared from .env.
+- After verifying the restore, server identity, backup archives and idle source, stopped the project cluster and removed only the former .local/pgdata and cluster-password. Confirmed 55432 no longer responds, 5432 accepts connections. Do not recreate the separate instance.
+- V7 adds saved selections, local guest selections, comparison, private request history and sales inbox with status transitions. Production build, strict TypeScript, ESLint and page Prettier check passed. Maven package passed 11 tests including two staff journeys and inquiry privacy checks. npm test passed 9/9 after cleanup. A live customer login checked /collections/ivory-cloud at widths 1440 and 390 including the photo, finish, quote link and logout. No browser errors. Original editor diagnostic was not provided.
+- Project secret files and private backups are ignored. No original requirements changed.

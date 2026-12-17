@@ -77,6 +77,23 @@ class SessionIntegrationTest {
         String detail=call("public/products/"+slug,null,null).body();
         assertTrue(detail.contains(slug));
         assertFalse(detail.contains("quantity")||detail.contains("reserved"));
+        assertEquals(204,call("customer/shortlist","slug="+slug+"&notes=personal-only&quantity=4",token()).statusCode());
+        assertTrue(call("customer/shortlist",null,null).body().contains("personal-only"));
+        String request = "kind=Shortlist&requestId="+UUID.randomUUID()+"&phone=0000000000&contact=Test&city=Surat"
+                +"&state=Gujarat&business=&customerType=Test&preferred=Email&message=Selection&consent=true";
+        var response = call("customer/inquiries",request,token());
+        assertEquals(200,response.statusCode());
+        assertEquals(response.body(),call("customer/inquiries",request,token()).body());
+        String number = new ObjectMapper().readTree(response.body()).get("reference").asString().substring(3);
+        String inbox=call("admin/inquiries",null,null).body();
+        assertTrue(inbox.contains(slug));
+        assertFalse(inbox.contains("personal-only"));
+        String update="number="+number+"&version=0&note=private-history&priority=High&status=";
+        assertEquals(409,call("admin/inquiries",update+"Completed",token()).statusCode());
+        assertEquals(204,call("admin/inquiries",update+"Contacted",token()).statusCode());
+        String own=call("customer/inquiries",null,null).body();
+        assertTrue(own.contains("Contacted"));
+        assertFalse(own.contains("private-history"));
     }
 
     private String mailToken(String email,String purpose) throws Exception {
@@ -249,6 +266,9 @@ class SessionIntegrationTest {
             assertEquals(410,call("auth/complete",link,token()).statusCode());
             assertEquals(204,call("auth/login","username="+customer+"&password="+pass,token()).statusCode());
             assertEquals(403,call("admin/invitations","email="+customer,token()).statusCode());
+            assertEquals(403,call("admin/inquiries",null,null).statusCode());
+            assertEquals("[]",call("customer/inquiries",null,null).body());
+            assertEquals("[]",call("customer/shortlist",null,null).body());
             String previous = cookie;
             cookie="";
             assertEquals(202,call("auth/forgot-password","email="+customer,token()).statusCode());

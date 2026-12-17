@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, ArrowRight, Search } from "lucide-react";
+import { DeviceList } from "./selection";
 import { Mark } from "./mark";
 import { SignOut } from "./access";
 import {
@@ -41,7 +42,8 @@ export function Header({ person }: { person: Person | null }) {
       <nav aria-label="Showroom">
         <Link href="/collections">Collections</Link>
         <Link href="/#applications">Applications</Link>
-        <Link href="/#story">Our story</Link>
+        <Link href="/inquiry?kind=Sourcing">Find a stone</Link>
+        <Link href="/shortlist">Shortlist</Link>
         <Link href="/calculators">Calculators</Link>
       </nav>
       <div className="flex items-center gap-4">
@@ -53,6 +55,10 @@ export function Header({ person }: { person: Person | null }) {
             <summary className="cursor-pointer py-3">Account</summary>
             <div className="account-menu">
               <span>{person.email}</span>
+              <Link href="/account">My inquiries</Link>
+              {person.permissions?.includes("inquiry:read") && (
+                <Link href="/admin/inquiries">Sales inbox</Link>
+              )}
               {person.permissions?.includes("product:read") && (
                 <Link href="/admin/products">Manage materials</Link>
               )}
@@ -80,6 +86,9 @@ export function Footer() {
     <footer className="shop-foot">
       <Link href="/">Shree H.D. Marble</Link>
       <span>Surat, Gujarat · India</span>
+      <Link href="/inquiry?kind=Wholesale">Wholesale & trade</Link>
+      <Link href="/inquiry">Contact us</Link>
+      <Link href="/#story">Our story</Link>
       <Link href="/collections">Explore materials ↗</Link>
     </footer>
   );
@@ -133,6 +142,7 @@ export async function Showroom({
     <>
       <Header person={person} />
       <main className="shop">
+        {person && <DeviceList signed />}
         <section className="cover">
           <div>
             <p className="kicker">Natural stone · Surat</p>

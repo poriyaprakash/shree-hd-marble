@@ -1,3 +1,4 @@
+import { SaveMaterial } from "@/components/selection";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { get, visitor, type Listing, type Product } from "@/lib/catalogue";
@@ -8,7 +9,7 @@ export default async function Detail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!/^[a-z0-9-]{1,96}$/.test(slug)) notFound();
+  if (slug.length > 96 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound();
   const [p, person] = await Promise.all([
     get<Product>(`public/products/${slug}`),
     visitor(),
@@ -22,10 +23,10 @@ export default async function Detail({
     pattern: p.pattern,
     origin: p.origin,
     availability: p.availability,
-    ...Object.fromEntries(
-      Object.entries(p.attributes).map(([k, v]) => [k, v.join(", ")]),
-    ),
   };
+  for (const [label, values] of Object.entries(p.attributes ?? {})) {
+    if (Array.isArray(values)) specs[label] = values.join(", ");
+  }
   return (
     <>
       <Header person={person} />
@@ -67,7 +68,14 @@ export default async function Detail({
               material, dimensions and intended use with the showroom before
               purchase.
             </p>
-            <Link className="action" href="/calculators">
+            <Link
+              className="action"
+              href={{ pathname: "/inquiry", query: { slug: p.slug } }}
+            >
+              Request a quote →
+            </Link>
+            <SaveMaterial slug={p.slug} signed={!!person} />
+            <Link className="exit" href="/calculators">
               Estimate quantities →
             </Link>
           </div>

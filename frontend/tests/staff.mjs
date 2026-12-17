@@ -89,30 +89,44 @@ try {
     "Collections",
   );
   await page.getByRole("link", { name: "Shree H.D. Marble home" }).click();
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Rooted in nature. Made for your space.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Rooted in nature. Made for your space.",
+  );
   await page.locator("summary:visible").filter({ hasText: "Account" }).click();
-  await expect(page.getByRole("button",{name:"Sign out"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   stage = "audit permissions";
   if (process.env.TEST_ROLE === "SUPER_ADMIN") {
-    await page.getByRole("link",{name:"Review security activity"}).click();
-    await expect(page.getByRole("heading",{level:1})).toHaveText("Security activity");
+    await page.getByRole("link", { name: "Review security activity" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Security activity",
+    );
     await expect(
       page.getByText("Second factor verified").first(),
     ).toBeVisible();
   } else {
-    await expect(page.getByRole("link",{name:"Review security activity"})).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Review security activity" }),
+    ).toHaveCount(0);
     expect(
       (await page.request.get(url + "/api/v1/admin/security/events")).status(),
     ).toBe(403);
   }
   stage = "logout";
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Welcome back");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Welcome back",
+  );
   expect((await page.request.get(url + "/api/v1/public/home")).status()).toBe(
     401,
   );
 } catch (error) {
-  process.stderr.write(String(error.name)+" "+(error.stack?.split("\n").find(line=>line.includes("staff.mjs:"))??"")+"\n");
+  process.stderr.write(
+    String(error.name) +
+      " " +
+      (error.stack?.split("\n").find((line) => line.includes("staff.mjs:")) ??
+        "") +
+      "\n",
+  );
   process.stderr.write("Staff browser test failed during " + stage + "\n");
   process.exitCode = 1;
 } finally {

@@ -10,7 +10,7 @@ $env:SHOWROOM_BROWSER_TEST = 'enabled'
 .\backend\mvnw.cmd -f backend/pom.xml package
 ```
 
-The script creates shree_hd_marble_test on the project-only PostgreSQL cluster and opts the current terminal into integration tests. Without it, only unit tests run. The dedicated database is used because the Docker daemon was unavailable. Test credentials and synthetic records are generated per run. They never provision the development site.
+The script checks the separate shree_hd_marble_test database on the installed PostgreSQL service at 127.0.0.1 port 5432 and opts the current terminal into integration tests. Without it, only unit tests run. The dedicated database is used because the Docker daemon was unavailable. Test credentials and synthetic records are generated per run. They never provision the development site.
 
 IdentityTest checks password policy, Argon2id behavior and an RFC 6238 vector. SessionIntegrationTest uses real HTTP requests against Spring on a random port for login, denial before MFA, CSRF, session rotation, logout, replay and throttling. PublicModeTest checks anonymous home access and protected identity and admin endpoints.
 

@@ -13,7 +13,8 @@ export async function sessionHeader() {
 }
 
 export async function read(
-  path: `public/${string}` | `admin/${string}` | "auth/me",
+  path:
+    `customer/${string}` | `public/${string}` | `admin/${string}` | "auth/me",
 ) {
   const headers = await sessionHeader();
   try {

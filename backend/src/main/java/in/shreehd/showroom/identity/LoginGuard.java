@@ -38,6 +38,11 @@ final class LoginGuard extends OncePerRequestFilter {
             Problems.reject(res, 401, "SESSION_EXPIRED");
             return;
         }
+        if ("POST".equals(req.getMethod()) && req.getRequestURI().equals("/api/v1/customer/inquiries")
+                && session!=null && !permit("inquiries:"+session.getId(),attempts)) {
+            Problems.reject(res,429,"TRY_LATER");
+            return;
+        }
         if ("POST".equals(req.getMethod()) && req.getRequestURI().startsWith("/api/v1/auth/")) {
             var path = req.getRequestURI();
             boolean login = path.endsWith("/login");
