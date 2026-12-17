@@ -1,0 +1,41 @@
+{
+  "name": "shree-hd-showroom",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname localhost",
+    "build": "next build",
+    "start": "next start --hostname localhost",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "format": "prettier --write src tests"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5",
+    "@fontsource-variable/manrope": "^5",
+    "@hookform/resolvers": "^5",
+    "@tanstack/react-query": "^5",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@playwright/test": "^1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^6",
+    "typescript-eslint": "^8.76.0"
+  }
+}

@@ -1,0 +1,44 @@
+# Shree H.D. Marble
+
+Local digital showroom for a family-owned natural stone supplier in Surat. The first working slice covers private sign-in, staff verification and an introduction from PostgreSQL. See [progress](docs/IMPLEMENTATION_PROGRESS.md) for remaining features and [requirements](docs/PROJECT_REQUIREMENTS.md) for the authoritative scope.
+
+## Windows development
+
+Use Java 21, Windows PowerShell, PostgreSQL 19 binaries, Node 24 and npm 11. The backend uses Spring Boot 4.2.0 with Maven Wrapper 3.9.12. The frontend uses Next.js 16.5.3, React 19, strict TypeScript and Tailwind 4. First builds need dependency downloads.
+
+Start from the repository root. Check ports 55432, 8080 and 3000 first. The PowerShell helper creates an isolated loopback cluster with generated credentials in the user-only .local directory. It does not require access to the existing 5432 instance. Override -PgBin on start if the installation is outside D:\PostgreSQL\19\bin. Choose -Port on first initialization if needed.
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.10'
+.\scripts\database.ps1 start
+.\scripts\database.ps1 env
+.\backend\mvnw.cmd -f backend/pom.xml package
+& "$env:JAVA_HOME\bin\java.exe" -jar backend/target/showroom-0.1.0.jar
+```
+
+The first successful startup applies Flyway migrations. For rebuilds stop the Java process first to avoid Windows JAR locks. The env action sets process-local DB_PORT, DB_PASSWORD, MIGRATION_PASSWORD, MFA_KEY and SPRING_PROFILES_ACTIVE. See [.env.example](.env.example) for names. Never expose these variables to the frontend. Use a separate PowerShell terminal for Next.js.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Visit [the private showroom](http://localhost:3000). For a production-mode local build use npm.cmd run build then npm.cmd start. If overriding BACKEND_PORT set it in both terminals. PORT controls Next. Keep WEBSITE_MODE private. Do not run both frontend commands at once.
+
+## Create the first local administrator
+
+After migrations, use a private interactive terminal at the project root. Never record the console or send credentials in chat.
+
+```powershell
+.\scripts\database.ps1 env
+& 'C:\Program Files\Java\jdk-21.0.10\bin\java.exe' -jar backend/target/showroom-0.1.0.jar provision-admin
+```
+
+Enter the administrator email and a unique passphrase of 16–256 characters. Add the one-time setup key in an authenticator, verify the current six-digit code and save the eight recovery codes privately. Wait for a new code to sign in at /. Repeated provisioning is blocked once a SUPER_ADMIN exists. No default credentials or web bootstrap route exist. The administration dashboard, local mail workflow and sample catalogue seed are pending.
+
+## Checks and troubleshooting
+
+Follow [testing](docs/TESTING.md). If the page is unavailable, check that Spring is running on the configured port. If a database connection fails, run .\scripts\database.ps1 status, start the cluster if needed and load env in the current backend terminal. Do not regenerate an existing MFA key. Stop servers with Ctrl+C in their foreground terminals before running .\scripts\database.ps1 stop. Use [database notes](docs/DATABASE.md) for backup and recovery.
+
+Read [architecture](docs/ARCHITECTURE.md), [API](docs/API.md), [security](docs/SECURITY.md) and [design](docs/DESIGN_SYSTEM.md) before extending the application.

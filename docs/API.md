@@ -1,0 +1,16 @@
+# Local REST interface
+
+The browser uses /api/v1 on the Next.js origin. Only listed methods and paths are forwarded to the fixed loopback Spring port. No arbitrary hosts or forwarding headers are accepted. Direct requests face Spring Security too.
+
+| Method | Path under /api/v1 | Access and result |
+| --- | --- | --- |
+| GET | /auth/csrf | Returns header and masked token. Sets a session cookie when required. |
+| POST | /auth/login | Form username (email) and password. Returns 204 or generic 401. |
+| GET | /auth/me | Authenticated email, pending flag and role names. |
+| POST | /auth/mfa | Password-verified staff submit code. Success rotates session and returns 204. |
+| POST | /auth/logout | Invalidates the session. Returns 204. |
+| GET | /public/home | Published heading and description. Requires SHOWROOM in private mode. |
+
+POST uses application/x-www-form-urlencoded and X-CSRF-TOKEN from a fresh token request. Carry the HttpOnly SESSION cookie automatically. Never store the cookie in scripts. On authentication changes retrieve a new token. Calls in the browser are same-origin. The proxy expects a known request length up to 8192 bytes.
+
+Spring errors use status, code and correlationId. The proxy can reject a request before Spring with 403, 404, 413 or 415 or return UNAVAILABLE on transport failure. A 429 indicates temporary throttling. OpenAPI exposure is disabled until access policy and endpoint annotations are complete.

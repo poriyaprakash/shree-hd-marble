@@ -2,7 +2,7 @@
 
 The implementation plan follows [section 69](PROJECT_REQUIREMENTS.md). See [progress](IMPLEMENTATION_PROGRESS.md) for which boundaries are implemented.
 
-Browser → Next.js App Router (localhost:3000) → Spring MVC (loopback:8080) → PostgreSQL shree_hd_marble. Only Spring has database credentials. Next rewrites /api/v1 to the configured server. Server components use uncached requests to the same fixed backend and forward only the session cookie. Never cache private content or serve it through an unprotected image optimizer.
+Browser → Next.js App Router (localhost:3000) → Spring MVC (loopback:8080) → PostgreSQL shree_hd_marble. Only Spring has database credentials. A Next route handler forwards allowlisted /api/v1 paths and methods to the configured server. Server components use uncached requests to the same fixed backend and forward only the session cookie. Never cache private content or serve it through an unprotected image optimizer.
 
 Use one Java 21 Spring Boot application so inventory transactions, access control and auditing have one authority. Identity owns credentials, permissions and JDBC sessions. Catalogue owns material descriptions, inventory owns stock movements, sales owns inquiries and quotations, and publishing owns approved content. Future media storage will expose authorized IDs via Spring, keeping local files outside the web root. No external AI calls.
 

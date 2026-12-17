@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f7f5ef;
+  --color-beige: #ddd3c2;
+  --color-charcoal: #292c27;
+  --color-olive: #626d5a;
+  --color-bronze: #a58b64;
+  --color-secondary: #595e55;
+  --color-rule: #898b80;
+  --color-accent: #4b5845;
+  --color-hover: #354230;
+  --color-focus: #754a22;
+  --color-success: #325327;
+  --color-warning: #79521a;
+  --color-error: #9b3527;
+  --color-disabled: #696e65;
+  --font-sans:
+    "Manrope Variable", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --radius-control: 2px;
+  --shadow-control: 0 1px 2px #292c2708;
+  --spacing: 0.25rem;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-wide: 80rem;
+}
+body {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+}
+.spread {
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  min-height: 100svh;
+}
+.panel {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(3rem, 8vh, 8rem);
+  padding: clamp(2rem, 7vh, 6rem) 7vw 2.6rem;
+}
+.panel > * {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+}
+.print {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  margin: 1.15rem 0 1.15rem 1.15rem;
+  overflow: hidden;
+  background: var(--color-beige);
+}
+.print svg {
+  position: absolute;
+  inset: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--color-accent);
+  font: 650 1.92rem/0.96 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.brand span {
+  display: block;
+  text-transform: uppercase;
+  font: 700 0.63rem/1 var(--font-sans);
+  letter-spacing: 0.52em;
+  margin: 0.45rem 0 0 0.14rem;
+}
+.kicker,
+footer {
+  font-weight: 700;
+  font-size: 0.67rem;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--color-accent);
+}
+.kicker:before {
+  display: block;
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--color-bronze);
+}
+h1 {
+  font: 550 clamp(2.75rem, 4.6vw, 4rem)/1.03 var(--font-display);
+  letter-spacing: -0.042em;
+  margin: 1rem 0;
+}
+h1 + p,
+.signed {
+  font-size: 0.97rem;
+  line-height: 1.7;
+  color: var(--color-secondary);
+  max-width: 23rem;
+  overflow-wrap: anywhere;
+}
+form,
+.signed {
+  margin-top: 2.1rem;
+}
+label {
+  display: block;
+  font-weight: 650;
+  font-size: 0.875rem;
+  margin: 1.45rem 0 0.52rem;
+}
+input {
+  width: 100%;
+  min-height: 3.35rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: var(--shadow-control);
+}
+input::placeholder {
+  color: var(--color-disabled);
+  font-size: 0.92rem;
+}
+input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 3.6rem;
+}
+.password button {
+  position: absolute;
+  right: 0;
+  inset-block: 0;
+  width: 3.35rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-secondary);
+}
+.password svg {
+  width: 1.2rem;
+}
+button,
+a {
+  cursor: pointer;
+}
+.action,
+.exit {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  min-height: 3.5rem;
+  margin-top: 1.8rem;
+}
+.action {
+  color: white;
+  background: var(--color-accent);
+  justify-content: space-between;
+  padding: 0 1.3rem;
+  width: 100%;
+  border-radius: var(--radius-control);
+}
+.action:hover {
+  background: var(--color-hover);
+}
+.action:disabled {
+  background: var(--color-disabled);
+  cursor: wait;
+}
+.exit {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+[role="alert"]:not(:empty) {
+  color: var(--color-error);
+  font-size: 0.87rem;
+  margin-top: 0.65rem;
+}
+footer {
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  font-size: 0.65rem;
+}
+footer span {
+  color: var(--color-bronze);
+  margin: 0 0.45rem;
+}
+@media (width < 48rem) {
+  .spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: clamp(7rem, 22svh, 15rem) 1fr;
+  }
+  .panel {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 2.3rem;
+    padding: 1.75rem clamp(1.3rem, 7vw, 3rem);
+  }
+  .print {
+    margin: 0;
+  }
+  .print svg {
+    height: 165%;
+    top: -22%;
+  }
+  .brand {
+    font-size: 1.65rem;
+  }
+  .brand svg {
+    width: 2.2rem;
+    height: 2.4rem;
+  }
+  .brand span {
+    font-size: 0.56rem;
+  }
+  .copy form {
+    margin-top: 1.4rem;
+  }
+  h1 {
+    font-size: clamp(2.45rem, 10vw, 3.3rem);
+    margin: 0.65rem 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action {
+    transition: background 0.18s ease;
+  }
+}

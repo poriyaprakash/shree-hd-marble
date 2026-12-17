@@ -1,0 +1,100 @@
+package in.shreehd.showroom.identity;
+
+import com.eatthepath.otp.TimeBasedOneTimePasswordGenerator;
+import java.net.*;
+import java.net.http.*;
+import java.sql.DriverManager;
+import java.time.Instant;
+import java.util.*;
+import javax.crypto.spec.SecretKeySpec;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.*;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+    "spring.datasource.url=jdbc:postgresql://127.0.0.1:${DB_PORT}/shree_hd_marble_test",
+    "showroom.mode=PRIVATE", "showroom.login-limit=4"
+})
+@EnabledIfEnvironmentVariable(named="SHOWROOM_TEST_DB", matches="enabled")
+class SessionIntegrationTest {
+    @Value("${local.server.port}") int port;
+    @Value("${spring.datasource.url}") String url;
+    @Autowired PasswordEncoder passwords;
+    @Autowired SecondFactor factor;
+    private final HttpClient client = HttpClient.newHttpClient();
+    private String cookie = "";
+
+    private HttpResponse<String> call(String path, String data, String csrf) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/" + path));
+        if (!cookie.isEmpty()) builder.header("Cookie", cookie);
+        if (csrf != null) builder.header("X-CSRF-TOKEN", csrf);
+        if (data != null) builder.header("Content-Type","application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(data));
+        var result = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        result.headers().firstValue("set-cookie").ifPresent(value -> {
+            assertTrue(value.contains("HttpOnly"));
+            assertTrue(value.contains("SameSite=Lax"));
+            cookie = value.split(";")[0];
+        });
+        return result;
+    }
+
+    private String token() throws Exception {
+        var response = call("auth/csrf", null, null);
+        assertEquals(200, response.statusCode());
+        return new ObjectMapper().readTree(response.body()).get("token").asString();
+    }
+
+    @Test void anonymousAndForgeryAreBlocked() throws Exception {
+        assertEquals(401,call("public/home",null,null).statusCode());
+        assertEquals(401,call("auth/me",null,null).statusCode());
+        assertEquals(403,call("auth/login","username=test",null).statusCode());
+        assertEquals(403,call("auth/logout","","bad").statusCode());
+    }
+
+    @Test void throttleRejectsRepeatedFailures() throws Exception {
+        String csrf = token();
+        var credentials = "username=" + UUID.randomUUID() + "&password=wrong";
+        for (int i = 0; i < 4; i++) assertEquals(401,call("auth/login",credentials,csrf).statusCode());
+        assertEquals(429,call("auth/login",credentials,csrf).statusCode());
+    }
+
+    @Test void staffCannotSkipMfaOrReuseOtpOrLoggedOutCookie() throws Exception {
+        assertTrue(url.endsWith("/shree_hd_marble_test"));
+        try (var db = DriverManager.getConnection(url, "marble_owner", System.getenv("MIGRATION_PASSWORD"))) {
+            var sql = JdbcClient.create(new SingleConnectionDataSource(db,true));
+            UUID id = UUID.randomUUID();
+            String email = id + "@example.invalid";
+            String password = UUID.randomUUID().toString();
+            byte[] secret = factor.generate(20);
+            sql.sql("insert into users(id,email,password_hash,totp_secret) values(?,?,?,?)")
+                    .params(id, email, passwords.encode(password), factor.encrypt(id, secret)).update();
+            sql.sql("insert into user_roles(user_id,role) values(?,'SUPER_ADMIN')").param(id).update();
+
+            String login = "username=" + email + "&password=" + password;
+            String csrf = token();
+            String original = cookie;
+            assertEquals(204,call("auth/login",login,csrf).statusCode());
+            assertFalse(original.equals(cookie));
+            assertEquals(403,call("public/home",null,null).statusCode());
+            assertTrue(call("auth/me",null,null).body().contains("\"pending\":true"));
+            var generator = new TimeBasedOneTimePasswordGenerator();
+            String code = generator.generateOneTimePasswordString(new SecretKeySpec(secret, generator.getAlgorithm()),Instant.now());
+            assertEquals(204,call("auth/mfa","code="+code,token()).statusCode());
+            assertEquals(200,call("public/home",null,null).statusCode());
+            assertEquals(403,call("admin/users",null,null).statusCode());
+            String signedIn = cookie;
+            assertEquals(204,call("auth/logout","",token()).statusCode());
+            cookie = signedIn;
+            assertEquals(401,call("public/home",null,null).statusCode());
+            assertEquals(204,call("auth/login",login,token()).statusCode());
+            assertEquals(401,call("auth/mfa","code="+code,token()).statusCode());
+        }
+    }
+}

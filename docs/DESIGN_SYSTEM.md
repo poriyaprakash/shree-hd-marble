@@ -1,0 +1,5 @@
+# Showroom design
+
+The private entry uses an original landscape print, an ivory reading surface and a geometric line mark. It contains no private product imagery. The mark is a working identity pending business review. Future catalogue photography must be licensed or supplied and accurately identified. Review [RK Marble](https://www.rkmarble.com/) and [Cosentino](https://www.cosentino.com/) for material presentation without reusing their assets.
+
+Tailwind theme values in frontend/src/app/styles.css define the palette, spacing, breakpoints, typography, control corners, state colors and focus treatment. Use locally packaged Manrope for controls and Cormorant Garamond for editorial headings. Use bronze for fine decorative rules, charcoal text and dark olive actions. Below 48rem the print becomes a banner. Maintain full text labels, visible focus, accessible errors and motion preferences. Verify the seven widths in section 7.6. Public and administrative component libraries are still to come.
