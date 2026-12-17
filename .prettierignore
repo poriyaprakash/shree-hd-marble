@@ -1,0 +1,5 @@
+docs/PROJECT_REQUIREMENTS.md
+.local
+target
+.next
+node_modules
