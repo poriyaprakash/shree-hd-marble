@@ -12,6 +12,8 @@ Follow section 69 in milestone order. After every significant change and every m
 
 Use only the personal GitHub account poriyaprakash for this project and only the repository poriyaprakash/shree-hd-marble. Verify the author identity and fetch and push URLs before committing or syncing. Keep account settings repository-local. Never switch the global GitHub CLI account or change office credentials. If personal authentication fails, stop remote operations and report the issue. Do not fall back to another account.
 
+The owner authorizes routine pushes of tested implementation milestones to personal origin/main. Verify the exact remote and account, use ordinary fast-forward pushes only and check the resulting hash. Use licensed internet reference photos temporarily, label them as examples, record their sources and keep them replaceable. Never imply these are actual stock or completed projects.
+
 ## Architecture and scope
 
 - Build the local Surat showroom and business workflows. Exclude the independent directory, marketplace, live AI and cloud deployment. Label development fixtures and keep unverified business details configurable.

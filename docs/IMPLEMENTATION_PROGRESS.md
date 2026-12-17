@@ -4,24 +4,24 @@
 
 Read [AGENTS.md](../AGENTS.md) and [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md). The original is authoritative. This tracker summarizes section 69 and does not change scope.
 
-Milestone 2 in progress. Local V4 API and Next server running. Role grants, session revocation, session caps and the security activity page are implemented.
+V6 working locally. Catalogue and inventory foundation verified. Remaining tasks below.
 
 | Milestone | Status | Remaining work |
 | --- | --- | --- |
 | 1 Foundation | Complete | Continue adding tests and design components with each feature |
-| 2 Security | In progress | Privilege management, password recovery, invitation workflow, progressive throttling |
-| 3 Catalogue and inventory | Pending | Products, media, lots, movements, management and search |
-| 4 Public website | Pending | Showroom, collections, detail, application and business pages |
-| 5 Customer workflows | Pending | Accounts, shortlists, comparisons, inquiries, sourcing, calculators and WhatsApp |
+| 2 Security | In progress | Staff provisioning and privilege management, concurrent change tests and recovery hardening |
+| 3 Catalogue and inventory | In progress | Upload replacement, advanced attributes, optional pricing and lot details |
+| 4 Public website | In progress | Dedicated application and business pages, CMS and verified business data |
+| 5 Customer workflows | In progress | Shortlists, comparisons, inquiries, sourcing, account history and WhatsApp |
 | 6 Administration | Pending | CRM, suppliers, sourcing, quotations, PDFs, catalogues, QR and content |
 | 7 Refinement | Pending | Languages, analytics, SEO, responsive UI, accessibility and performance |
 | 8 Verification | Pending | Full suites, scans, responsive review, documentation, audit and handover |
 
 ## Exact next steps
 
-1. Add single-use expiring invitations and password reset tokens with local-only mail delivery and generic failure responses. Verify session revocation for password and account changes.
-2. Build permission administration with recent MFA, actor attribution and concurrency tests. Add progressive throttling and test offline bootstrap in isolation.
-3. Continue section 69 with catalogue and inventory after security verification. Keep Git operations scoped to poriyaprakash.
+1. Implement the customer shortlist, comparison, inquiry submission, staff inbox and ownership tests.
+2. Test sourcing uploads, quotations, supplier records and content editing as they are built.
+3. Complete remaining section 69 milestones and the final audit.
 
 ## Change log
 
@@ -99,3 +99,33 @@ Milestone 2 in progress. Local V4 API and Next server running. Role grants, sess
 - npm lint, build and typecheck passed. Maven package passed 11 checks with zero skips including Edge sign-in for super administrator and sales manager. Verified permitted feed rendering and denied staff access. Separate npm test passed all 9 private access checks.
 - Restarted project services. Flyway upgraded the local database from V2 to V4, invalidating previous authenticated sessions. Anonymous access through Next returned 401. Java runs from .local/showroom-v4.jar. Original requirements SHA-256 unchanged.
 - Updated API, database, security and testing references. Concurrent administrator removals have not been stress-tested. An in-flight request may complete during revocation.
+
+
+### 2026-12-17 — Personal repository synchronization
+
+- Owner authorized routine milestone pushes to the personal repository and temporary licensed internet stone photographs. Pushed ffb86f1 to personal main and verified the exact remote hash. Set persistent project instructions. Original requirements remain unchanged.
+- Selected Pexels interiors and natural stone references and Poly Haven textures. Keep private assets off the Next static path.
+
+
+### 2026-12-17 — Account links and temporary imagery
+
+- Added V5 account link digests, token expiry, invite-only customer creation, password recovery, private local test mailbox and escalating throttling. Added /access and /admin/invitations. Added tests for link reuse, role restrictions and revocation. Full checks running.
+- Downloaded and visually inspected 13 Pexels and Poly Haven photos and textures. See docs/REFERENCE_IMAGES.md for attribution. No customer mail or live business data used.
+
+
+### 2026-12-17 — Access fix and catalogue implementation
+
+- Password reset initially failed because a trigger ran with runtime privileges. V6 gives the guarded trigger a fixed search path and owner execution while keeping the lock table private. Browser checks timed out under memory pressure. Limited JVM heap, extended browser waits and reran. Maven package passed all 11 tests including invitations, password reset, and staff browser verification with the access build.
+- Added normalized categories, product attributes, permission-protected editing, versioned inventory lots and movement journal, public listing and reference image handlers. Added explicit demo seed command. Started new API tests and dynamic showroom pages.
+
+
+### 2026-12-17 — Catalogue, stock and showroom integration
+
+- Built the published showroom, collections, URL filters, detail pages, applications links, business story, stock register, category and product editors, and browser-only calculators. Photos use a protected image route. Reference keys can be changed from the editor. Direct customer uploads are not yet supported.
+- Strict typing exposed URL construction and calculator value types. Next tried to prerender the calculator before authentication. Fixed these and required dynamic rendering. The browser transitioned while multiple headings existed. Updated the test to check visible main headings and wait for navigation.
+- Production frontend build, typecheck and lint passed. Maven package with staff browser checks passed 11/11. API scenarios include draft filtering, publication, reservations, excess sales denial and version conflicts. Local start and sample seed underway.
+
+
+### 2026-12-17 — V6 local acceptance
+
+- Flyway upgraded the development cluster. scripts/seed.ps1 inserted 3 categories, 10 demo materials and 70 attribute rows. No inventory quantities or reviews were fabricated. Edge entry tests passed 9/9. Anonymous photo request returned 401. Local private application running on 3000 and 8080.

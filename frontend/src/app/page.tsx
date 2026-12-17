@@ -3,27 +3,8 @@ import { read } from "@/lib/backend";
 import { AccessForm, SignOut } from "@/components/access";
 import { Landscape } from "@/components/landscape";
 
-function Mark() {
-  return (
-    <div className="brand">
-      <svg
-        width="46"
-        height="50"
-        viewBox="0 0 46 50"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        aria-hidden
-      >
-        <path d="M3 42V13L23 3l20 10v29M3 18 23 8l20 10M3 23l20-10 20 10M3 28l20-10 20 10M3 33l20-10 20 10M3 38l20-10 20 10M3 43l20-10 20 10M13 43l10-5 10 5M23 3v35" />
-      </svg>
-      <div>
-        Shree H.D.<span>Marble</span>
-      </div>
-    </div>
-  );
-}
-
+import { Mark } from "@/components/mark";
+import { Showroom } from "@/components/showroom";
 export default async function Page() {
   const identity = await read("auth/me");
   const person: {
@@ -36,6 +17,7 @@ export default async function Page() {
   const home: { heading: string; description: string } | null = homepage?.ok
     ? await homepage.json()
     : null;
+  if (home) return <Showroom home={home} person={person} />;
   const unavailable =
     !person?.pending && !home && (homepage?.status !== 401 || !!person);
   return (
@@ -52,27 +34,6 @@ export default async function Page() {
                 Try again
               </Link>
               {person && <SignOut />}
-            </>
-          ) : home ? (
-            <>
-              <p className="kicker">Surat · Gujarat</p>
-              <h1>{home.heading}</h1>
-              <p>{home.description}</p>
-              {person && (
-                <>
-                  <p className="signed">Signed in as {person.email}</p>
-                  {person.permissions?.includes("audit:read") && (
-                    <Link
-                      className="action"
-                      prefetch={false}
-                      href="/admin/security"
-                    >
-                      Review security activity
-                    </Link>
-                  )}
-                  <SignOut />
-                </>
-              )}
             </>
           ) : (
             <>

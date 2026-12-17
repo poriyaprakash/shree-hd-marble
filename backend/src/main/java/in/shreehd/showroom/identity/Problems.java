@@ -23,7 +23,8 @@ class Problems {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Failure> handle(Exception failure) {
-        int status = failure instanceof ErrorResponse error ? error.getStatusCode().value()
+        int status = failure instanceof org.springframework.dao.DataIntegrityViolationException ? 409
+                : failure instanceof ErrorResponse error ? error.getStatusCode().value()
                 : failure instanceof AccessDeniedException ? 403 : 500;
         String code = status == 403 ? "ACCESS_DENIED" : status < 500 ? "INVALID_REQUEST" : "SERVICE_ERROR";
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore())

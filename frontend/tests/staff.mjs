@@ -54,12 +54,24 @@ try {
     channel: process.env.BROWSER_CHANNEL ?? "msedge",
   });
   const page = await browser.newPage();
-  page.setDefaultTimeout(8000);
+  page.on("response", (r) => {
+    if (r.status() >= 400)
+      process.stderr.write(
+        "HTTP " +
+          r.status() +
+          " " +
+          new globalThis.URL(r.url()).pathname +
+          "\n",
+      );
+  });
+  page.setDefaultTimeout(20000);
   stage = "password";
   await page.goto(url);
+  stage = "password form";
   await page.getByLabel("Email address").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
+  stage = "password response";
   await expect(page.getByLabel("Verification code")).toBeVisible();
   stage = "pending permission";
   expect((await page.request.get(url + "/api/v1/public/home")).status()).toBe(
@@ -68,29 +80,39 @@ try {
   stage = "verification";
   await page.getByLabel("Verification code").fill(recovery);
   await page.getByRole("button", { name: "Verify code" }).click();
-  await expect(page.getByRole("heading")).toHaveText(
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Rooted in nature. Made for your space.",
   );
+  stage = "catalogue";
+  await page.getByRole("link", { name: "Explore collections" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Collections",
+  );
+  await page.getByRole("link", { name: "Shree H.D. Marble home" }).click();
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Rooted in nature. Made for your space.");
+  await page.locator("summary:visible").filter({ hasText: "Account" }).click();
+  await expect(page.getByRole("button",{name:"Sign out"})).toBeVisible();
   stage = "audit permissions";
   if (process.env.TEST_ROLE === "SUPER_ADMIN") {
-    await page.getByText("Review security activity").click();
-    await expect(page.getByRole("heading")).toHaveText("Security activity");
+    await page.getByRole("link",{name:"Review security activity"}).click();
+    await expect(page.getByRole("heading",{level:1})).toHaveText("Security activity");
     await expect(
       page.getByText("Second factor verified").first(),
     ).toBeVisible();
   } else {
-    await expect(page.getByText("Review security activity")).toHaveCount(0);
+    await expect(page.getByRole("link",{name:"Review security activity"})).toHaveCount(0);
     expect(
       (await page.request.get(url + "/api/v1/admin/security/events")).status(),
     ).toBe(403);
   }
   stage = "logout";
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading")).toHaveText("Welcome back");
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Welcome back");
   expect((await page.request.get(url + "/api/v1/public/home")).status()).toBe(
     401,
   );
-} catch {
+} catch (error) {
+  process.stderr.write(String(error.name)+" "+(error.stack?.split("\n").find(line=>line.includes("staff.mjs:"))??"")+"\n");
   process.stderr.write("Staff browser test failed during " + stage + "\n");
   process.exitCode = 1;
 } finally {

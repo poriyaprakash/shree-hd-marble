@@ -42,14 +42,20 @@ class Security {
                         .addHeaderWriter(new StaticHeadersWriter("Referrer-Policy", "no-referrer")))
                 .authorizeHttpRequests(a -> {
                     a.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
-                            .requestMatchers(HttpMethod.POST, login).permitAll()
+                            .requestMatchers(HttpMethod.POST, login, "/api/v1/auth/forgot-password", "/api/v1/auth/complete").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/api/v1/admin/invitations").hasAuthority("users:manage")
                             .requestMatchers(HttpMethod.POST, "/api/v1/auth/mfa").hasAuthority("MFA_PENDING")
                             .requestMatchers(HttpMethod.GET, "/api/v1/admin/security/events").hasAuthority("audit:read")
                             .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated();
+                    a.requestMatchers(HttpMethod.GET,"/api/v1/admin/products","/api/v1/admin/categories").hasAuthority("product:read")
+                            .requestMatchers(HttpMethod.POST,"/api/v1/admin/products","/api/v1/admin/categories").hasAuthority("product:publish")
+                            .requestMatchers("/api/v1/admin/inventory").hasAuthority("inventory:read");
+                    String[] published = {"/api/v1/public/home","/api/v1/public/categories","/api/v1/public/products",
+                            "/api/v1/public/products/*","/api/v1/public/images/*"};
                     if (mode == Mode.PUBLIC) {
-                        a.requestMatchers(HttpMethod.GET, "/api/v1/public/home").permitAll();
+                        a.requestMatchers(HttpMethod.GET, published).permitAll();
                     } else {
-                        a.requestMatchers(HttpMethod.GET, "/api/v1/public/home").hasAuthority("SHOWROOM");
+                        a.requestMatchers(HttpMethod.GET, published).hasAuthority("SHOWROOM");
                     }
                     a.anyRequest().denyAll();
                 })

@@ -16,4 +16,5 @@ try {
         if ($LASTEXITCODE) { throw 'Could not grant test access.' }
     }
 } finally { $env:PGPASSWORD = $previous }
+$env:SHOWROOM_MAIL_DIR = Join-Path $root 'test-mail'
 $env:SHOWROOM_TEST_DB = 'enabled'

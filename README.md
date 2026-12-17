@@ -35,7 +35,13 @@ After migrations, use a private interactive terminal at the project root. Never 
 & 'C:\Program Files\Java\jdk-21.0.10\bin\java.exe' -jar backend/target/showroom-0.1.0.jar provision-admin
 ```
 
-Enter the administrator email and a unique passphrase of 16–256 characters. Add the one-time setup key in an authenticator, verify the current six-digit code and save the eight recovery codes privately. Wait for a new code to sign in at /. Repeated provisioning is blocked once a SUPER_ADMIN exists. No default credentials or web bootstrap route exist. Verified super administrators can review the most recent security events at /admin/security. The full administration dashboard, local mail workflow and sample catalogue seed are pending.
+Enter the administrator email and a unique passphrase of 16–256 characters. Add the one-time setup key in an authenticator, verify the current six-digit code and save the eight recovery codes privately. Wait for a new code to sign in at /. Repeated provisioning is blocked once a SUPER_ADMIN exists. No default credentials or web bootstrap route exist. Verified super administrators can review the most recent security events at /admin/security. Use /admin/invitations to invite customers. Local messages appear under .local/mail in files protected by the Windows account. No outbound email is sent. Open the link in the browser on this machine. Invitations expire after 24 hours and resets after 20 minutes. Set FRONTEND_PORT in the API terminal if the frontend uses another port. Treat mailbox files as credentials and remove them after use.
+
+## Sample showroom
+
+After the first schema upgrade run `.\scripts\seed.ps1` from the project root. This explicitly inserts three sample categories and ten labelled example materials in the isolated development cluster. The script supplies no actual stock or customer accounts. Skip it on a real business database. Images are listed in [reference sources](docs/REFERENCE_IMAGES.md).
+
+After login open Account for materials and inventory. Create a category before the first material, publish both, and use the material slug when receiving a lot. Stock changes require a reason. Use the collections page to filter published items, or open /calculators for estimates. The default remains PRIVATE.
 
 ## Checks and troubleshooting
 

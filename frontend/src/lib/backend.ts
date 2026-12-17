@@ -13,14 +13,15 @@ export async function sessionHeader() {
 }
 
 export async function read(
-  path: "auth/me" | "public/home" | "admin/security/events",
+  path: `public/${string}` | `admin/${string}` | "auth/me",
 ) {
+  const headers = await sessionHeader();
   try {
     return await fetch(base + "/" + path, {
-      headers: await sessionHeader(),
+      headers,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(12000),
     });
   } catch {
     return new Response(null, { status: 503 });

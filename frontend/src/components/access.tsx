@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LogOut } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -141,7 +142,13 @@ export function AccessForm({ pending }: { pending: boolean }) {
         {isSubmitting ? "Checking…" : pending ? "Verify code" : "Sign in"}
         <ArrowRight size={20} />
       </button>
-      {pending && <SignOut />}
+      {pending ? (
+        <SignOut />
+      ) : (
+        <Link className="exit" href="/access">
+          Forgot password?
+        </Link>
+      )}
     </form>
   );
 }

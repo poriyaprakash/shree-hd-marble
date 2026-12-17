@@ -51,8 +51,50 @@ class SessionIntegrationTest {
         return new ObjectMapper().readTree(response.body()).get("token").asString();
     }
 
+    private void exerciseCatalogue() throws Exception {
+        String slug="stone-"+UUID.randomUUID();
+        String code=slug.substring(6,22);
+        assertEquals(204,call("admin/categories","slug="+slug+"&name="+slug+
+                "&description=Sample&image=white&position=1&published=true&version=-1",token()).statusCode());
+        String product="slug="+slug+"&code="+code+"&name="+slug+"&category="+slug+
+                "&description=Example&image=ivory&origin=&pattern=Veined&care=&colour=White&availability=Available&finish=Honed&application=Flooring";
+        assertEquals(204,call("admin/products",product+"&version=-1",token()).statusCode());
+        assertEquals(404,call("public/products/"+slug,null,null).statusCode());
+        assertEquals(204,call("admin/products",product+"&version=0&published=true",token()).statusCode());
+        assertEquals(409,call("admin/products",product+"&version=0",token()).statusCode());
+        assertTrue(call("public/products?q="+code+"&finish=Honed",null,null).body().contains(slug));
+        assertFalse(call("public/products?q="+code+"&finish=Flamed",null,null).body().contains(slug));
+        assertEquals(200,call("admin/products",null,null).statusCode());
+        assertEquals(200,call("admin/categories",null,null).statusCode());
+        String lot="code="+code+"&reason=Review";
+        assertEquals(204,call("admin/inventory",lot+"&product="+slug+
+                "&version=-1&kind=RECEIVE&amount=5&location=Test&finish=Honed&unit=slab&arrival=2026-01-01",token()).statusCode());
+        assertEquals(204,call("admin/inventory",lot+"&version=1&kind=RESERVE&amount=4",token()).statusCode());
+        assertEquals(409,call("admin/inventory",lot+"&version=1&kind=SOLD&amount=1",token()).statusCode());
+        assertEquals(409,call("admin/inventory",lot+"&version=2&kind=SOLD&amount=2",token()).statusCode());
+        assertEquals(204,call("admin/inventory",lot+"&version=2&kind=SOLD&amount=1",token()).statusCode());
+        assertEquals(200,call("admin/inventory",null,null).statusCode());
+        String detail=call("public/products/"+slug,null,null).body();
+        assertTrue(detail.contains(slug));
+        assertFalse(detail.contains("quantity")||detail.contains("reserved"));
+    }
+
+    private String mailToken(String email,String purpose) throws Exception {
+        try(var messages = java.nio.file.Files.list(java.nio.file.Path.of(System.getenv("SHOWROOM_MAIL_DIR")))){
+            for(var file:messages.toList()){
+                var text=java.nio.file.Files.readString(file);
+                if(text.contains("To: "+email+"\n") && text.contains("#"+purpose+"/")) {
+                    return text.strip().substring(text.strip().length()-64);
+                }
+            }
+        }
+        throw new AssertionError("Missing local message");
+    }
+
     @Test void anonymousAndForgeryAreBlocked() throws Exception {
         assertEquals(401,call("public/home",null,null).statusCode());
+        assertEquals(401,call("public/images/ivory",null,null).statusCode());
+        assertEquals(401,call("public/products",null,null).statusCode());
         assertEquals(401,call("auth/me",null,null).statusCode());
         assertEquals(403,call("auth/login","username=test",null).statusCode());
         assertEquals(403,call("auth/logout","","bad").statusCode());
@@ -191,12 +233,30 @@ class SessionIntegrationTest {
             assertEquals(200,call("public/home",null,null).statusCode());
             assertEquals(403,call("admin/users",null,null).statusCode());
             assertEquals(200,call("admin/security/events",null,null).statusCode());
+            exerciseCatalogue();
+            String customer = UUID.randomUUID()+"@example.invalid";
+            assertEquals(202,call("admin/invitations","email="+customer,token()).statusCode());
             String signedIn = cookie;
             assertEquals(204,call("auth/logout","",token()).statusCode());
             cookie = signedIn;
             assertEquals(401,call("public/home",null,null).statusCode());
             assertEquals(204,call("auth/login",login,token()).statusCode());
             assertEquals(401,call("auth/mfa","code="+code,token()).statusCode());
+            cookie="";
+            String pass = UUID.randomUUID().toString();
+            String link = "purpose=invite&password="+pass+"&token="+mailToken(customer, "invite");
+            assertEquals(204,call("auth/complete",link,token()).statusCode());
+            assertEquals(410,call("auth/complete",link,token()).statusCode());
+            assertEquals(204,call("auth/login","username="+customer+"&password="+pass,token()).statusCode());
+            assertEquals(403,call("admin/invitations","email="+customer,token()).statusCode());
+            String previous = cookie;
+            cookie="";
+            assertEquals(202,call("auth/forgot-password","email="+customer,token()).statusCode());
+            String reset = "purpose=reset&password="+UUID.randomUUID()+"&token="+mailToken(customer,"reset");
+            assertEquals(204,call("auth/complete",reset,token()).statusCode());
+            assertEquals(410,call("auth/complete",reset,token()).statusCode());
+            cookie=previous;
+            assertEquals(401,call("auth/me",null,null).statusCode());
         }
     }
 }

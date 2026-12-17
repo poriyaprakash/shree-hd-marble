@@ -52,6 +52,7 @@ if ($Action -eq 'env') {
     $env:DB_PORT = "$Port"
     $env:DB_PASSWORD = $config.runtime
     $env:MIGRATION_PASSWORD = $config.owner
+    $env:SHOWROOM_MAIL_DIR = Join-Path $root 'mail'
     $env:SPRING_PROFILES_ACTIVE = 'local'
     return
 }
