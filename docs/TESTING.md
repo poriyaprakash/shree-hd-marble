@@ -5,6 +5,8 @@ Run from the repository root with Java 21, the local development cluster running
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.10'
 .\scripts\test-database.ps1
+# For the optional staff browser journey, first build frontend and install Edge
+$env:SHOWROOM_BROWSER_TEST = 'enabled'
 .\backend\mvnw.cmd -f backend/pom.xml package
 ```
 
@@ -21,4 +23,4 @@ npm.cmd run build
 npm.cmd start
 ```
 
-In a second terminal run npm.cmd test from frontend. Playwright uses headless Edge by default. Set BROWSER_CHANNEL and SHOWROOM_URL to override. It checks seven widths, validation, browser errors, a generic login error and proxy restrictions. Screenshots are ignored. Follow [progress](IMPLEMENTATION_PROGRESS.md) for actual results, skipped checks and open issues. Full business flows, authenticated browser verification, vulnerability scanning and manual accessibility review remain outstanding.
+In a second terminal run npm.cmd test from frontend. Playwright uses headless Edge by default. Set BROWSER_CHANNEL and SHOWROOM_URL to override. It checks seven widths, validation, browser errors, a generic login error and proxy restrictions. Screenshots are ignored. Follow [progress](IMPLEMENTATION_PROGRESS.md) for actual results, skipped checks and open issues. The optional staff browser test starts temporary servers, creates a generated staff account only in the test database and passes ephemeral inputs over a pipe. It checks private data denial pending MFA, recovery-code consumption, the introduction and logout. Full business flows, vulnerability scanning and manual accessibility review remain outstanding.

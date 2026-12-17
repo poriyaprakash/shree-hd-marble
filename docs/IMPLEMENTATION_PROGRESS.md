@@ -4,7 +4,7 @@
 
 Read [AGENTS.md](../AGENTS.md) and [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md). The original is authoritative. This tracker summarizes section 69 and does not change scope.
 
-Milestone 1 complete. Milestone 2 in progress. Local services running on 3000, 8080 and 55432.
+Foundation complete. Security underway. The private entry at http://localhost:3000 uses the loopback API and isolated PostgreSQL cluster.
 
 | Milestone | Status | Remaining work |
 | --- | --- | --- |
@@ -19,9 +19,10 @@ Milestone 1 complete. Milestone 2 in progress. Local services running on 3000, 8
 
 ## Exact next steps
 
-1. Add automated successful browser sign-in against dedicated test data.
-2. Implement privilege and revocation controls, then recovery and invitation workflows.
-3. Check GitHub read access when account permissions change.
+1. Check git status and active listeners before starting services. Follow README.md if restart is needed.
+2. Finish milestone 2 with normalized permission grants, session revocation on role and account changes, privileged concurrent limits and last-super-admin protection. Cover customer and employee denials in the isolated database.
+3. Add approved invitations, verified email, password recovery and progressive throttling. Verify the interactive bootstrap in an isolated environment.
+4. Continue section 69 in order. Check git ls-remote origin once credentials for poriyaprakash are available. Inspect any remote history before integration.
 
 ## Change log
 
@@ -44,32 +45,33 @@ Milestone 1 complete. Milestone 2 in progress. Local services running on 3000, 8
 - Added backend/pom.xml, Maven Wrapper 3.9.12, frontend/package.json and scripts/database.ps1. PowerShell split the original Maven version argument. Quoting it fixed wrapper generation.
 - Ran scripts/database.ps1 start. Initialized PostgreSQL 19 under .local with random credentials and separate roles. pg_isready confirmed 127.0.0.1 port 55432. Existing server unchanged. npm and Maven dependency resolution in progress.
 
-
 ### 2026-12-17 — JDBC and identity foundation
 
 - Runtime SQL check returned false for schema CREATE and other database CONNECT. Maven test-compile resolved dependencies. npm install reported zero advisories. Replaced ESLint 9 and incompatible config peers with ESLint 10 and the standalone Next plugin.
 - Added Java entry point, loopback configuration, local-only HTTP cookie override, isolated MFA key setup and V1 Flyway schema. Runtime has session DML, constrained updates and insert-only security events. Migration execution pending.
-
 
 ### 2026-12-17 — Spring authentication implementation
 
 - Added Argon2id credentials, Spring form login, CSRF, route allowlist, absolute lifetime, local Bucket4j throttles, security events, staged MFA, encrypted TOTP and hashed recovery-code consumption. Java 21 Maven Wrapper test-compile succeeded. Runtime validation pending.
 - Staff receive only MFA_PENDING until a second factor succeeds. Customers and verified staff receive SHOWROOM. Disabled and mixed customer/staff records fail closed.
 
-
 ### 2026-12-17 — First running backend and Next proxy
 
 - Added offline interactive TOTP enrollment and one-time administrator setup, published home copy and allowlisted Next.js route handler. Chose an explicit forwarder over a blanket rewrite to bound methods, headers and cookies.
 - Maven Wrapper package passed all three unit tests. Flyway applied V1 and V2 on PostgreSQL 19. Spring launched on 127.0.0.1:8080. Direct anonymous home, identity and admin checks returned 401. CSRF GET returned 200. No accounts provisioned.
-
 
 ### 2026-12-17 — Access tests and responsive entry point
 
 - Added a dedicated test database initializer. First security suite exposed malformed login rejection before CSRF. Moved guard behind CsrfFilter and verified all seven Java tests, including both modes, login rotation, staff MFA isolation, replay, throttle and logout. Packaging initially hit a Windows lock on the running JAR. Stopped the local process for repackaging.
 - Built the responsive sign-in, verification, sign-out and published introduction screens with local fonts and original vector artwork. Fixed initial lint findings for retry navigation and exception handling. Frontend verification underway.
 
-
 ### 2026-12-17 — Milestone 1 complete
 
 - Maven package passed 7/7. Repackaged with the server stopped and launched from .local/showroom.jar. Next lint, TypeScript and production build passed. First Playwright run found a missing browser icon. Added the SVG and reran. All 9 checks passed on Edge including 320, 375, 390, 768, 1024, 1440 and 1920 pixels. Reviewed 390 and 1440 screenshots.
 - Added setup, API, design, testing and security documentation. Git Credential Manager lists pporiya6985 only. No remote read or push succeeded. Database credentials and build paths confirmed ignored.
+
+### 2026-12-17 — Staff browser verification
+
+- Added optional Playwright journey from a Spring integration test. It uses a temporary Next port, test-only credentials via a pipe, and shree_hd_marble_test. npm lint and Maven package passed with 8 tests and none skipped. Confirmed blocked home before verification, consumed one recovery code, loaded published content and signed out. Surefire warned about child process output. Isolated the child output and started a repeat run.
+- Original SHA-256 and Git object IDs still match. No real development users created. Interactive administrator provisioning requires private enrollment by the owner and was not exercised on the development site.
+- Rerun passed lint and Maven package with all 8 tests, zero skips and no repeated channel warning. Frontend returned HTTP 200 and anonymous direct home API returned HTTP 401. The running backend is a copy in .local to avoid a Windows build lock. The original GitHub remote remains configured and unverified.

@@ -65,6 +65,44 @@ class SessionIntegrationTest {
         assertEquals(429,call("auth/login",credentials,csrf).statusCode());
     }
 
+    @Test
+    @EnabledIfEnvironmentVariable(named="SHOWROOM_BROWSER_TEST", matches="enabled")
+    void completeBrowserSignInWithRecoveryCode() throws Exception {
+        assertTrue(url.endsWith("/shree_hd_marble_test"));
+        UUID id = UUID.randomUUID();
+        String email = id + "@example.invalid";
+        String password = UUID.randomUUID().toString();
+        String recovery = HexFormat.of().formatHex(factor.generate(16));
+        try (var db = DriverManager.getConnection(url, "marble_owner", System.getenv("MIGRATION_PASSWORD"))) {
+            var sql = JdbcClient.create(new SingleConnectionDataSource(db,true));
+            sql.sql("insert into users(id,email,password_hash,totp_secret) values(?,?,?,?)")
+                    .params(id, email, passwords.encode(password), factor.encrypt(id, factor.generate(20))).update();
+            sql.sql("insert into user_roles(user_id,role) values(?,'SALES_MANAGER')").param(id).update();
+            sql.sql("insert into recovery_codes(user_id,code_hash) values (?,?)")
+                    .params(id, SecondFactor.hashCodeValue(recovery)).update();
+
+            var browser = new ProcessBuilder("node", "tests/staff.mjs");
+            browser.directory(new java.io.File("../frontend"));
+            browser.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+            browser.redirectError(new java.io.File("target/staff-browser.log"));
+            browser.environment().keySet().removeIf(name -> name.startsWith("DB_")
+                    || name.startsWith("PG") || name.equals("MIGRATION_PASSWORD") || name.equals("MFA_KEY"));
+            browser.environment().put("BACKEND_PORT", Integer.toString(port));
+            var process = browser.start();
+            try (var input = process.getOutputStream()) {
+                input.write(String.join("\n", email, password, recovery).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            if (!process.waitFor(90, java.util.concurrent.TimeUnit.SECONDS)) {
+                process.descendants().forEach(ProcessHandle::destroy);
+                process.destroy();
+                fail("Browser timed out. See target/staff-browser.log");
+            }
+            assertEquals(0, process.exitValue());
+            assertEquals(0, sql.sql("select count(*) from recovery_codes where user_id=?")
+                    .param(id).query(Integer.class).single());
+        }
+    }
+
     @Test void staffCannotSkipMfaOrReuseOtpOrLoggedOutCookie() throws Exception {
         assertTrue(url.endsWith("/shree_hd_marble_test"));
         try (var db = DriverManager.getConnection(url, "marble_owner", System.getenv("MIGRATION_PASSWORD"))) {
