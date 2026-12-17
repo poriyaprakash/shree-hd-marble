@@ -4,7 +4,7 @@
 
 Read [AGENTS.md](../AGENTS.md) and [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md). The original is authoritative. This tracker summarizes section 69 and does not change scope.
 
-Foundation complete. Security underway. The private entry at http://localhost:3000 uses the loopback API and isolated PostgreSQL cluster.
+Milestone 1 complete. Milestone 2 in progress. This repository uses the personal GitHub account poriyaprakash only.
 
 | Milestone | Status | Remaining work |
 | --- | --- | --- |
@@ -19,10 +19,10 @@ Foundation complete. Security underway. The private entry at http://localhost:30
 
 ## Exact next steps
 
-1. Check git status and active listeners before starting services. Follow README.md if restart is needed.
-2. Finish milestone 2 with normalized permission grants, session revocation on role and account changes, privileged concurrent limits and last-super-admin protection. Cover customer and employee denials in the isolated database.
-3. Add approved invitations, verified email, password recovery and progressive throttling. Verify the interactive bootstrap in an isolated environment.
-4. Continue section 69 in order. Check git ls-remote origin once credentials for poriyaprakash are available. Inspect any remote history before integration.
+1. Check git status, git remote -v and personal authentication. Use git ls-remote origin before the first push and preserve any remote history. Do not use office credentials.
+2. Check the local listeners on 3000, 8080 and 55432. Follow README.md if restart is needed.
+3. Finish milestone 2 with normalized permission grants, session revocation, privileged session limits, final administrator protection and denial tests. Add invitations, verified email, recovery, progressive throttling and isolated bootstrap verification.
+4. Continue section 69 in order.
 
 ## Change log
 
@@ -68,10 +68,16 @@ Foundation complete. Security underway. The private entry at http://localhost:30
 ### 2026-12-17 — Milestone 1 complete
 
 - Maven package passed 7/7. Repackaged with the server stopped and launched from .local/showroom.jar. Next lint, TypeScript and production build passed. First Playwright run found a missing browser icon. Added the SVG and reran. All 9 checks passed on Edge including 320, 375, 390, 768, 1024, 1440 and 1920 pixels. Reviewed 390 and 1440 screenshots.
-- Added setup, API, design, testing and security documentation. Git Credential Manager lists pporiya6985 only. No remote read or push succeeded. Database credentials and build paths confirmed ignored.
+- Added setup, API, design, testing and security documentation. At that point Git Credential Manager listed only the office account. No remote read or push succeeded. Database credentials and build paths confirmed ignored.
 
 ### 2026-12-17 — Staff browser verification
 
 - Added optional Playwright journey from a Spring integration test. It uses a temporary Next port, test-only credentials via a pipe, and shree_hd_marble_test. npm lint and Maven package passed with 8 tests and none skipped. Confirmed blocked home before verification, consumed one recovery code, loaded published content and signed out. Surefire warned about child process output. Isolated the child output and started a repeat run.
 - Original SHA-256 and Git object IDs still match. No real development users created. Interactive administrator provisioning requires private enrollment by the owner and was not exercised on the development site.
 - Rerun passed lint and Maven package with all 8 tests, zero skips and no repeated channel warning. Frontend returned HTTP 200 and anonymous direct home API returned HTTP 401. The running backend is a copy in .local to avoid a Windows build lock. The original GitHub remote remains configured and unverified.
+
+
+### 2026-12-17 — Personal Git identity
+
+- Configured repository-local Git author and committer as poriyaprakash with the GitHub no-reply address. Pinned origin to https://poriyaprakash@github.com/poriyaprakash/shree-hd-marble.git and set the repository-local GitHub credential username. Global author and GitHub CLI defaults unchanged.
+- With explicit approval, rewrote the three unpublished commits as 668e119, 672e66a and 755454f. Verified each original tree ID and confirmed a zero diff between old and new tips. Added a personal-only GitHub instruction to AGENTS.md. Personal credential login requested. Verify remote access before pushing.

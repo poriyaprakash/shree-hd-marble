@@ -8,6 +8,10 @@ Never edit, reformat, truncate, replace or delete the original without explicit 
 
 Follow section 69 in milestone order. After every significant change and every milestone, append a dated entry to the log and refresh the current status and exact next steps. Include completed and ongoing work, remaining scope, decisions and reasons, known issues, blockers, commands run, outcomes and skipped checks. Leave enough detail to resume without chat history. Keep secrets out of all records.
 
+## GitHub account boundary
+
+Use only the personal GitHub account poriyaprakash for this project and only the repository poriyaprakash/shree-hd-marble. Verify the author identity and fetch and push URLs before committing or syncing. Keep account settings repository-local. Never switch the global GitHub CLI account or change office credentials. If personal authentication fails, stop remote operations and report the issue. Do not fall back to another account.
+
 ## Architecture and scope
 
 - Build the local Surat showroom and business workflows. Exclude the independent directory, marketplace, live AI and cloud deployment. Label development fixtures and keep unverified business details configurable.
